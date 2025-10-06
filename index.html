@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Absensi Online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .hidden {
+            display: none;
+        }
+        /* Custom styles for active and inactive tabs */
+        .tab-active {
+            border-color: #3b82f6; /* blue-500 */
+            color: #2563eb; /* blue-600 */
+        }
+        .tab-inactive {
+            border-color: transparent;
+            color: #6b7280; /* gray-500 */
+        }
+        .tab-inactive:hover {
+            border-color: #d1d5db; /* gray-300 */
+            color: #4b5563; /* gray-700 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <div id="app" class="w-full max-w-7xl mx-auto p-4">
+
+        <!-- Loading Spinner -->
+        <div id="loading-spinner" class="fixed inset-0 bg-white bg-opacity-75 flex items-center justify-center z-50 hidden">
+            <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500"></div>
+        </div>
+
+        <!-- Login & Register View -->
+        <div id="auth-view">
+            <div class="max-w-md mx-auto bg-white p-8 rounded-xl shadow-lg">
+                <div class="text-center mb-8">
+                    <h1 id="auth-title" class="text-3xl font-bold text-gray-800">Aplikasi Absensi Online</h1>
+                    <p id="auth-subtitle" class="text-gray-500 mt-2">Selamat datang! Silakan pilih peran Anda.</p>
+                </div>
+
+                <!-- Role Selection -->
+                <div id="role-selection-buttons" class="space-y-4">
+                     <button id="select-role-student" class="w-full flex items-center justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-lg font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v11.494m-5.22-6.22h10.44M6.75 10.494l-1.425 1.425a.75.75 0 000 1.06l1.425 1.425M17.25 10.494l1.425 1.425a.75.75 0 010 1.06l-1.425 1.425M12 21a9 9 0 100-18 9 9 0 000 18z" /></svg>
+                        Saya Siswa
+                    </button>
+                    <button id="select-role-secretary" class="w-full flex items-center justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-lg font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                        Saya Sekretaris / Wali Kelas
+                    </button>
+                </div>
+
+                <!-- Auth Forms (initially hidden) -->
+                <div id="auth-forms" class="hidden">
+                    <!-- Login Form -->
+                    <form id="login-form" class="space-y-4">
+                        <h2 class="text-xl font-semibold text-center text-gray-700">Login</h2>
+                        <div>
+                            <label for="login-email" class="block text-sm font-medium text-gray-600">Email</label>
+                            <input type="email" id="login-email" required class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="login-password" class="block text-sm font-medium text-gray-600">Password</label>
+                            <input type="password" id="login-password" required class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            Masuk
+                        </button>
+                    </form>
+
+                    <p class="text-center my-4 text-gray-500">atau</p>
+                    
+                    <!-- Register Form -->
+                    <form id="register-form" class="space-y-4">
+                        <h2 class="text-xl font-semibold text-center text-gray-700">Daftar Akun Baru</h2>
+                         <div>
+                            <label for="register-name" class="block text-sm font-medium text-gray-600">Nama Lengkap (atau NIK)</label>
+                            <input type="text" id="register-name" required class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="Contoh: Budi Santoso">
+                        </div>
+                        <div>
+                            <label for="register-email" class="block text-sm font-medium text-gray-600">Email</label>
+                            <input type="email" id="register-email" required class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="register-password" class="block text-sm font-medium text-gray-600">Password</label>
+                            <input type="password" id="register-password" required class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                            Daftar
+                        </button>
+                    </form>
+                    <p id="auth-error" class="text-red-500 text-sm mt-4 text-center"></p>
+                    <p class="text-center mt-6">
+                        <a href="#" id="back-to-role-selection" class="text-sm text-blue-600 hover:underline">Kembali ke pemilihan peran</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student View -->
+        <div id="student-view" class="hidden">
+            <div class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center space-x-4">
+                        <img id="student-avatar" class="h-12 w-12 rounded-full" src="" alt="Avatar">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-800">Dasbor Siswa</h1>
+                            <p id="student-welcome" class="text-gray-500">Memuat data...</p>
+                        </div>
+                    </div>
+                    <button id="logout-btn-student" class="py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700">Logout</button>
+                </div>
+
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-md">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-blue-400" xmlns="http://www.w3.org/2000/svg" viewBox="0- 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm text-blue-700">
+                                Tekan tombol "Absen Masuk" saat memulai kelas dan "Absen Pulang" setelah selesai.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center">
+                    <p class="text-lg text-gray-600 mb-2">Status Kehadiran Hari Ini:</p>
+                    <p id="attendance-status" class="text-2xl font-bold text-gray-800 p-3 bg-gray-100 rounded-lg">Memeriksa...</p>
+                </div>
+
+                <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <button id="check-in-btn" class="w-full py-3 px-4 rounded-md shadow-sm text-lg font-medium text-white bg-green-500 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:bg-gray-400 disabled:cursor-not-allowed">
+                        Absen Masuk
+                    </button>
+                    <button id="check-out-btn" class="w-full py-3 px-4 rounded-md shadow-sm text-lg font-medium text-white bg-orange-500 hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 disabled:bg-gray-400 disabled:cursor-not-allowed">
+                        Absen Pulang
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secretary/Admin View -->
+        <div id="secretary-view" class="hidden">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center space-x-4">
+                        <img id="secretary-avatar" class="h-12 w-12 rounded-full" src="" alt="Avatar">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-800">Dasbor Kehadiran</h1>
+                            <p id="secretary-welcome" class="text-gray-500">Rekapitulasi Data</p>
+                        </div>
+                    </div>
+                    <button id="logout-btn-secretary" class="py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700">Logout</button>
+                </div>
+                
+                 <!-- Tab Navigation -->
+                <div class="border-b border-gray-200">
+                    <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                        <button id="tab-attendance" class="tab-active whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                            Absensi Hari Ini
+                        </button>
+                        <button id="tab-students" class="tab-inactive whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                            Data Semua Siswa
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Tab Content -->
+                <div id="attendance-content" class="mt-6">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Siswa</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jam Masuk</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jam Pulang</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-table-body" class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td colspan="4" class="px-6 py-4 text-center text-gray-500">Memuat data kehadiran...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="students-content" class="hidden mt-6">
+                     <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Siswa</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID Pengguna</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-data-table-body" class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td colspan="3" class="px-6 py-4 text-center text-gray-500">Memuat data siswa...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import fungsi-fungsi yang dibutuhkan dari Firebase SDK
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword, 
+            signOut, 
+            onAuthStateChanged,
+            signInWithCustomToken,
+            signInAnonymously
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            setDoc, 
+            getDoc, 
+            updateDoc, 
+            collection, 
+            query, 
+            where, 
+            onSnapshot,
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Konfigurasi Firebase Anda
+        const firebaseConfig = typeof __firebase_config !== 'undefined' 
+            ? JSON.parse(__firebase_config) 
+            : {
+                apiKey: "YOUR_API_KEY",
+                authDomain: "YOUR_AUTH_DOMAIN",
+                projectId: "YOUR_PROJECT_ID",
+                storageBucket: "YOUR_STORAGE_BUCKET",
+                messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+                appId: "YOUR_APP_ID"
+            };
+
+        // Inisialisasi Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        // DOM Elements
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const authView = document.getElementById('auth-view');
+        const studentView = document.getElementById('student-view');
+        const secretaryView = document.getElementById('secretary-view');
+        
+        const authTitle = document.getElementById('auth-title');
+        const authSubtitle = document.getElementById('auth-subtitle');
+        const roleSelectionButtons = document.getElementById('role-selection-buttons');
+        const selectRoleStudentBtn = document.getElementById('select-role-student');
+        const selectRoleSecretaryBtn = document.getElementById('select-role-secretary');
+        const authForms = document.getElementById('auth-forms');
+        const backToRoleSelectionBtn = document.getElementById('back-to-role-selection');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const authError = document.getElementById('auth-error');
+
+        const studentWelcome = document.getElementById('student-welcome');
+        const studentAvatar = document.getElementById('student-avatar');
+        const attendanceStatus = document.getElementById('attendance-status');
+        const checkInBtn = document.getElementById('check-in-btn');
+        const checkOutBtn = document.getElementById('check-out-btn');
+        const logoutBtnStudent = document.getElementById('logout-btn-student');
+
+        const secretaryWelcome = document.getElementById('secretary-welcome');
+        const secretaryAvatar = document.getElementById('secretary-avatar');
+        const attendanceTableBody = document.getElementById('attendance-table-body');
+        const logoutBtnSecretary = document.getElementById('logout-btn-secretary');
+        
+        const tabAttendance = document.getElementById('tab-attendance');
+        const tabStudents = document.getElementById('tab-students');
+        const attendanceContent = document.getElementById('attendance-content');
+        const studentsContent = document.getElementById('students-content');
+        const studentDataTableBody = document.getElementById('student-data-table-body');
+
+        let currentUser = null;
+        let unsubscribeAttendance = null; 
+        let unsubscribeStudents = null;
+        let selectedRole = null;
+
+        const getTodayDateString = () => new Date().toISOString().slice(0, 10);
+        const formatTime = (timestamp) => timestamp?.toDate()?.toLocaleTimeString('id-ID') || '---';
+
+        const showView = (view) => {
+            authView.classList.add('hidden');
+            studentView.classList.add('hidden');
+            secretaryView.classList.add('hidden');
+            view.classList.remove('hidden');
+        };
+
+        const showLoading = (isLoading) => {
+            loadingSpinner.classList.toggle('hidden', !isLoading);
+        };
+        
+        const generateAvatar = (name) => {
+            if (!name) name = 'NN';
+            const initials = name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            const color = `hsl(${hash % 360}, 75%, 60%)`;
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+                    <circle cx="24" cy="24" r="24" fill="${color}"/>
+                    <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" fill="white" font-size="20" font-family="Inter, sans-serif" font-weight="600">${initials}</text>
+                </svg>
+            `;
+            return `data:image/svg+xml;base64,${btoa(svg)}`;
+        };
+
+        const resetAuthView = () => {
+            selectedRole = null;
+            authForms.classList.add('hidden');
+            roleSelectionButtons.classList.remove('hidden');
+            authTitle.textContent = 'Aplikasi Absensi Online';
+            authSubtitle.textContent = 'Selamat datang! Silakan pilih peran Anda.';
+            loginForm.reset();
+            registerForm.reset();
+            authError.textContent = '';
+        };
+
+        // --- AUTHENTICATION LOGIC ---
+
+        const showAuthFormsForRole = (role) => {
+            selectedRole = role;
+            roleSelectionButtons.classList.add('hidden');
+            authForms.classList.remove('hidden');
+            const roleText = role === 'siswa' ? 'Siswa' : 'Sekretaris / Wali Kelas';
+            authTitle.textContent = `${roleText}`;
+            authSubtitle.textContent = `Silakan masuk atau daftar dengan akun Anda.`;
+        };
+
+        selectRoleStudentBtn.addEventListener('click', () => showAuthFormsForRole('siswa'));
+        selectRoleSecretaryBtn.addEventListener('click', () => showAuthFormsForRole('sekretaris'));
+        backToRoleSelectionBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            resetAuthView();
+        });
+
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading(true);
+            authError.textContent = '';
+            
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const role = selectedRole;
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                const userData = { userId: user.uid, name, email, role };
+
+                const userProfilePath = `artifacts/${appId}/users/${user.uid}/user_data`;
+                await setDoc(doc(db, userProfilePath, 'profile'), userData);
+
+                const publicUserProfilePath = `artifacts/${appId}/public/data/user_profiles`;
+                await setDoc(doc(db, publicUserProfilePath, user.uid), userData);
+
+            } catch (error) {
+                authError.textContent = `Gagal mendaftar: ${error.message}`;
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading(true);
+            authError.textContent = '';
+            
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (error) {
+                authError.textContent = `Gagal masuk: ${error.message}`;
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        const handleLogout = async () => {
+            showLoading(true);
+            unsubscribeAttendance?.(); 
+            unsubscribeStudents?.();
+            unsubscribeAttendance = null;
+            unsubscribeStudents = null;
+            try {
+                await signOut(auth);
+            } catch (error) {
+                console.error("Error signing out: ", error);
+            } finally {
+                showLoading(false);
+            }
+        };
+
+        logoutBtnStudent.addEventListener('click', handleLogout);
+        logoutBtnSecretary.addEventListener('click', handleLogout);
+
+        // --- MAIN APP LOGIC ---
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                const userDocRef = doc(db, `artifacts/${appId}/users/${user.uid}/user_data`, 'profile');
+                const userDocSnap = await getDoc(userDocRef);
+
+                if (userDocSnap.exists()) {
+                    const userData = userDocSnap.data();
+                    if (userData.role === 'siswa') {
+                        setupStudentDashboard(userData);
+                        showView(studentView);
+                    } else if (userData.role === 'sekretaris') {
+                        setupSecretaryDashboard(userData);
+                        showView(secretaryView);
+                    }
+                } else {
+                    console.log("User profile not found yet, likely during registration.");
+                }
+            } else {
+                currentUser = null;
+                resetAuthView();
+                showView(authView);
+            }
+            showLoading(false);
+        });
+
+        // --- STUDENT DASHBOARD LOGIC ---
+        
+        async function setupStudentDashboard(userData) {
+            studentWelcome.textContent = `Selamat datang, ${userData.name}!`;
+            studentAvatar.src = generateAvatar(userData.name);
+            checkAttendanceStatus();
+        }
+        
+        async function checkAttendanceStatus() {
+            const today = getTodayDateString();
+            const attendanceDocId = `${currentUser.uid}_${today}`;
+            const attendanceCollectionPath = `artifacts/${appId}/public/data/attendance`;
+            const attendanceDocRef = doc(db, attendanceCollectionPath, attendanceDocId);
+
+            const docSnap = await getDoc(attendanceDocRef);
+
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                attendanceStatus.textContent = `Masuk: ${formatTime(data.checkInTime)}`;
+                attendanceStatus.className = 'text-2xl font-bold p-3 bg-gray-100 rounded-lg text-green-600';
+                checkInBtn.disabled = true;
+                if (data.checkOutTime) {
+                    attendanceStatus.textContent += ` | Pulang: ${formatTime(data.checkOutTime)}`;
+                    attendanceStatus.className = 'text-2xl font-bold p-3 bg-gray-100 rounded-lg text-blue-600';
+                    checkOutBtn.disabled = true;
+                } else {
+                    checkOutBtn.disabled = false;
+                }
+            } else {
+                attendanceStatus.textContent = "Anda belum absen hari ini.";
+                attendanceStatus.className = 'text-2xl font-bold p-3 bg-gray-100 rounded-lg text-gray-800';
+                checkInBtn.disabled = false;
+                checkOutBtn.disabled = true;
+            }
+        }
+        
+        async function recordAttendance(isCheckIn) {
+             showLoading(true);
+            try {
+                const userDocRef = doc(db, `artifacts/${appId}/users/${currentUser.uid}/user_data`, 'profile');
+                const userDoc = await getDoc(userDocRef);
+                if (!userDoc.exists()) throw new Error("User data not found!");
+                
+                const userData = userDoc.data();
+                const today = getTodayDateString();
+                const attendanceDocId = `${currentUser.uid}_${today}`;
+                const attendanceCollectionPath = `artifacts/${appId}/public/data/attendance`;
+                const attendanceDocRef = doc(db, attendanceCollectionPath, attendanceDocId);
+
+                if (isCheckIn) {
+                    const attendanceData = {
+                        userId: currentUser.uid,
+                        userName: userData.name,
+                        userEmail: userData.email,
+                        date: today,
+                        checkInTime: new Date(),
+                        checkOutTime: null,
+                        status: 'Hadir'
+                    };
+                    await setDoc(attendanceDocRef, attendanceData);
+                } else {
+                    await updateDoc(attendanceDocRef, { checkOutTime: new Date() });
+                }
+                await checkAttendanceStatus();
+            } catch (error) {
+                console.error("Error recording attendance:", error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        checkInBtn.addEventListener('click', () => recordAttendance(true));
+        checkOutBtn.addEventListener('click', () => recordAttendance(false));
+
+
+        // --- SECRETARY DASHBOARD LOGIC ---
+        
+        function setupSecretaryDashboard(userData) {
+            secretaryWelcome.textContent = `Login sebagai ${userData.name}`;
+            secretaryAvatar.src = generateAvatar(userData.name);
+            listenForAttendanceChanges();
+            loadAllStudents();
+        }
+
+        function listenForAttendanceChanges() {
+            const today = getTodayDateString();
+            const q = query(collection(db, `artifacts/${appId}/public/data/attendance`), where("date", "==", today));
+            
+            unsubscribeAttendance?.();
+            unsubscribeAttendance = onSnapshot(q, (snapshot) => {
+                const data = snapshot.docs.map(doc => doc.data()).sort((a,b) => a.checkInTime.toDate() - b.checkInTime.toDate());
+                attendanceTableBody.innerHTML = data.length === 0
+                    ? `<tr><td colspan="4" class="px-6 py-4 text-center text-gray-500">Belum ada siswa yang absen hari ini.</td></tr>`
+                    : data.map(d => {
+                        const statusClass = d.checkOutTime ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800';
+                        const statusText = d.checkOutTime ? 'Selesai' : 'Hadir';
+                        return `<tr>
+                            <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm font-medium text-gray-900">${d.userName}</div><div class="text-sm text-gray-500">${d.userEmail}</div></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${formatTime(d.checkInTime)}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${formatTime(d.checkOutTime)}</td>
+                            <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClass}">${statusText}</span></td>
+                        </tr>`;
+                    }).join('');
+            }, (error) => {
+                console.error("Error listening for attendance: ", error);
+                attendanceTableBody.innerHTML = `<tr><td colspan="4" class="px-6 py-4 text-center text-red-500">Gagal memuat data.</td></tr>`;
+            });
+        }
+        
+        function loadAllStudents() {
+            const q = query(collection(db, `artifacts/${appId}/public/data/user_profiles`), where("role", "==", "siswa"));
+
+            unsubscribeStudents?.();
+            unsubscribeStudents = onSnapshot(q, (snapshot) => {
+                const data = snapshot.docs.map(doc => doc.data()).sort((a,b) => a.name.localeCompare(b.name));
+                 studentDataTableBody.innerHTML = data.length === 0
+                    ? `<tr><td colspan="3" class="px-6 py-4 text-center text-gray-500">Belum ada siswa yang terdaftar.</td></tr>`
+                    : data.map(s => `<tr>
+                            <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm font-medium text-gray-900">${s.name}</div></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${s.email}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-mono text-xs">${s.userId}</td>
+                        </tr>`).join('');
+            }, (error) => {
+                console.error("Error loading students: ", error);
+                studentDataTableBody.innerHTML = `<tr><td colspan="3" class="px-6 py-4 text-center text-red-500">Gagal memuat data siswa.</td></tr>`;
+            });
+        }
+
+        tabAttendance.addEventListener('click', () => {
+            tabAttendance.classList.replace('tab-inactive', 'tab-active');
+            tabStudents.classList.replace('tab-active', 'tab-inactive');
+            attendanceContent.classList.remove('hidden');
+            studentsContent.classList.add('hidden');
+        });
+        tabStudents.addEventListener('click', () => {
+            tabStudents.classList.replace('tab-inactive', 'tab-active');
+            tabAttendance.classList.replace('tab-active', 'tab-inactive');
+            studentsContent.classList.remove('hidden');
+            attendanceContent.classList.add('hidden');
+        });
+        
+        async function initializeAuth() {
+            showLoading(true);
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                }
+            } catch (error) {
+                console.error("Initial auth failed:", error);
+            } finally {
+                 // onAuthStateChanged will handle hiding the spinner for the initial load
+            }
+        }
+        
+        initializeAuth();
+
+    </script>
+</body>
+</html>
+
